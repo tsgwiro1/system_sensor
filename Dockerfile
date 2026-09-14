@@ -1,6 +1,6 @@
 FROM python:3.11-slim-bookworm
 
-# System-Abh‰ngigkeiten installieren
+# System-Abh√§ngigkeiten installieren
 # wireless-tools bringt 'iwgetid' mit
 RUN apt-get update && apt-get install -y \
     python3-apt \

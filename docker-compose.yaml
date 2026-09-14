@@ -1,7 +1,7 @@
 services:
   system-sensors:
     build: .
-    container_name: system_sensors_test
+    container_name: system_sensors
     restart: unless-stopped
     network_mode: host
     privileged: true

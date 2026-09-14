@@ -1,0 +1,59 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+Umbau auf den Stand der übrigen Repositories. Erscheint als 1.0.0, sobald alle
+Schritte auf der laufenden Anlage geprüft sind.
+
+### Changed
+
+- Der Container heisst `system_sensors` statt `system_sensors_test`. Beim
+  nächsten `docker compose up -d --build` ersetzt Compose den alten Container;
+  Home Assistant sieht dabei wenige Sekunden `unavailable`.
+- README neu gegliedert. Installation, Betrieb, Home Assistant und die Gründe
+  hinter dem Aufbau stehen jetzt in eigenen Dokumenten unter `docs/`.
+- Das README-Beispiel nennt Platzhalter statt der Broker-Adresse und des
+  Gerätenamens der eigenen Installation. Diese Werte stehen in einer
+  gitignorierten `ANLAGE.md`.
+- `.gitignore` auf die Einträge reduziert, die dieses Projekt tatsächlich
+  betreffen.
+- Dockerfile als UTF-8 gespeichert. Es lag in ISO-8859-1 vor, der Umlaut im
+  Kommentar erschien als Ersatzzeichen.
+
+### Fixed
+
+- LICENSE nennt wieder den ursprünglichen Urheber. Der Code beruht auf
+  [Sennevds/system_sensors](https://github.com/Sennevds/system_sensors), das
+  unter MIT steht; dessen Copyright-Hinweis war durch den eigenen ersetzt
+  worden. Die MIT-Lizenz verlangt, dass er erhalten bleibt – jetzt stehen beide
+  Zeilen darin.
+
+## [0.9] - 2026-05-09
+
+Erste lauffähige Fassung für das Waveshare CM4-POE-UPS-BASE. Ohne Tag.
+
+### Added
+
+- `fan_rpm` – Lüfterdrehzahl aus dem Kernel-Treiber. Der Treiber wird über
+  seinen Namen im hwmon-Baum gesucht, nicht über eine feste `hwmonN`-Nummer.
+- `bat_v`, `bat_percent`, `bat_charge_curr` – Spannung, Ladestand und Strom
+  der USV aus dem INA219 auf I2C-Bus 10, Adresse `0x43`. Der Treiber
+  `usv_status.py` stammt aus der Demo von Waveshare.
+- `script_version` – meldet `__version__` aus `sensors.py`.
+- Dockerfile und `docker-compose.yaml` für den Bau direkt auf dem CM4, mit
+  Python 3.11.
+
+### Changed
+
+- Übernommen aus Sennevds/system_sensors: `system_sensors.py` im Stand vom
+  31.10.2021, `sensors.py` im Stand vom 04.02.2022.
+- `wifi_ssid` fragt `wlan0` ausdrücklich ab und trägt nicht mehr die
+  unpassende Geräteklasse `signal_strength`.
+
+[Unreleased]: https://github.com/tsgwiro1/system_sensor/compare/fecaf76...HEAD
+[0.9]: https://github.com/tsgwiro1/system_sensor/commit/fecaf76

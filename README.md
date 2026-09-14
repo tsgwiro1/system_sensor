@@ -1,164 +1,176 @@
-# System Sensors für Waveshare CM4-POE-UPS-BASE
+# system_sensor 🌡️
 
-Dieses Projekt stellt einen leichtgewichtigen Docker-Container bereit, der spezifische Hardware-Sensoren eines **Raspberry Pi Compute Module 4 (CM4)** in Kombination mit dem **Waveshare CM4-POE-UPS-BASE** Board ausliest und via MQTT an Home Assistant sendet.
+![Version](https://img.shields.io/badge/version-v0.9-blue.svg)
+![License](https://img.shields.io/badge/license-MIT-green.svg)
+![Platform](https://img.shields.io/badge/platform-Raspberry%20Pi%20CM4-lightgrey.svg)
 
-Es nutzt native Linux-64-Bit-Kernel-Treiber und ist darauf optimiert, ohne fehleranfällige Drittanbieter-Skripte direkt mit der Hardware (Lüfter-Controller und USV-Batterie) zu kommunizieren.
+> Meldet Temperatur, Last, Speicher, Lüfter und Akkupufferung eines Raspberry Pi
+> Compute Module 4 auf dem Waveshare CM4-POE-UPS-BASE per MQTT an Home
+> Assistant – als Container, der sich selbst als Gerät anmeldet.
 
-## 1. Hardware & Voraussetzungen
+---
 
-Dieses Skript ist **nicht** für generische Raspberry Pi Setups gedacht, sondern exakt auf folgende Hardware-Kombination zugeschnitten:
+## 📖 Inhalt
 
-* **Core:** Raspberry Pi Compute Module 4 (CM4)
-* **Base Board:** Waveshare CM4-POE-UPS-BASE
-* **Betriebssystem:** Raspberry Pi OS Lite (64-Bit), getestet unter Debian 13 "Trixie".
-* **Lüfter-Controller:** EMC2301 / EMC2305 (über I2C Bus 10)
-* **USV-Sensor:** INA219 Chip (über I2C Bus 10, Adresse `0x43`)
-* **Abhängigkeiten:** Laufender MQTT-Broker (z. B. Mosquitto via Home Assistant) und installierte Docker Engine.
+- [Das Problem](#-das-problem)
+- [Die Lösung](#-die-lösung)
+- [Was es leistet – und was nicht](#-was-es-leistet--und-was-nicht)
+- [Aufbau](#-aufbau)
+- [Schnellstart](#-schnellstart)
+- [Die Sensoren](#-die-sensoren)
+- [Dokumentation](#-dokumentation)
+- [Herkunft](#-herkunft)
+- [Gemessene Werte](#-gemessene-werte)
+- [Haftung](#-haftung)
+- [Lizenz](#-lizenz)
 
-## 2. System-Vorbereitung (Host OS)
+---
 
-Damit der Docker-Container auf die Hardware des Waveshare-Boards zugreifen kann, müssen die nativen I2C-Treiber und das Hardware-Overlay für den Lüfter auf dem Host-System aktiviert werden.
+## 🚨 Das Problem
 
-### 2.1 I2C-Bus aktivieren
+Ein CM4 als kleiner Server – für Backups, Dateifreigaben, ein paar Container –
+steht meist dort, wo man nicht hinschaut. Ob er zu heiss wird, ob die Platte
+vollläuft oder ob er gerade auf Akku läuft, merkt man erst, wenn etwas
+ausgefallen ist.
 
-Der I2C-Bus muss für User-Space-Anwendungen (wie Docker) freigegeben werden.
-Erstelle oder bearbeite die Datei `/etc/modules-load.d/i2c.conf` (als *root*):
+Home Assistant könnte das anzeigen, sieht aber nur sich selbst:
+
+1. **Die System-Monitor-Integration misst den Rechner, auf dem Home Assistant
+   läuft** – nicht einen zweiten.
+2. **Das Board hat eigene Chips**, einen Lüfterregler und einen Strommesser für
+   den Akku. Kein Standardwerkzeug liest sie aus.
+3. **Ein zweiter Home-Assistant-Rechner** nur zum Messen wäre offensichtlich
+   übertrieben.
+
+## ✅ Die Lösung
+
+Ein Container auf dem CM4, der die Werte liest und über den ohnehin vorhandenen
+MQTT-Broker an Home Assistant schickt. Er meldet sich über **MQTT-Discovery** als
+Gerät an – in Home Assistant ist nichts von Hand einzutragen.
+
+| | |
+|---|---|
+| 🖥️ **System** | Temperatur, CPU, Last, Speicher, Swap, Belegung, Startzeit, Betriebssystem, WLAN |
+| 🌀 **Lüfter** | Drehzahl aus dem Kernel-Treiber. Die Regelung macht der Kernel, nicht der Container. |
+| 🔋 **Akkupufferung** | Spannung, Ladestand und Strom aus dem INA219 des Boards |
+
+## ⚖️ Was es leistet – und was nicht
+
+**Leistet:** Eine Meldung pro Minute mit allen Werten, ein Gerät mit gut zwei
+Dutzend Entitäten in Home Assistant. Wird der Container angehalten, zeigen sie
+sofort `unavailable`; fällt der Rechner oder das Netz aus, nach spätestens
+anderthalb Minuten.
+
+**Leistet nicht:** Herunterfahren bei leerem Akku. Der Container meldet den
+Ladestand; was daraus folgt, entscheidet eine Automation in Home Assistant.
+
+**Leistet auch nicht:** Genaue Akkuwerte. Der Ladestand ist aus der Spannung
+geschätzt, der Strom löst auf 1 mA auf. Für „läuft auf Akku, bald leer" reicht
+das, für eine Restlaufzeit nicht.
+
+> ⚠️ **Nur für dieses Board.** Lüfter und Akku setzen den EMC2301 und den INA219
+> des Waveshare CM4-POE-UPS-BASE voraus. Auf anderer Hardware laufen die
+> Systemwerte, Lüfter und Akku bleiben leer.
+
+## 🧱 Aufbau
+
+```
+   Waveshare CM4-POE-UPS-BASE
+   ┌──────────────────────────────────────────────┐
+   │  CM4                                         │
+   │   ├ /proc, /sys ────────────┐                │
+   │   │                         │                │
+   │   └ I2C-Bus 10              │                │
+   │       ├ 0x2f EMC2301 ── Kernel regelt Lüfter │
+   │       │                 └ /sys/class/hwmon ──┤
+   │       └ 0x43 INA219 ── Akku, per smbus2 ─────┤
+   │                                              │
+   │               Container system_sensors ◀─────┘
+   └───────────────────────────│──────────────────┘
+                               │ MQTT, jede Minute
+                               ▼
+                    Mosquitto ──▶ Home Assistant
+```
+
+## 🚀 Schnellstart
+
+Voraussetzung: Raspberry Pi OS Lite 64 Bit, Docker mit Compose-Plugin, I2C und
+Lüftertreiber eingerichtet wie in
+**[docs/installation.md](docs/installation.md)** beschrieben.
 
 ```bash
-sudo nano /etc/modules-load.d/i2c.conf
-
-```
-
-Füge folgende Zeile ein:
-
-```text
-i2c-dev
-
-```
-
-### 2.2 Nativen Lüfter-Treiber laden
-
-Das Waveshare-Board nutzt einen dedizierten PWM-Chip für den Lüfter. Wir verwenden den offiziellen Kernel-Treiber (`i2c-fan` / `emc2305`), der über den CSI/DSI I2C-Bus (Bus 10) kommuniziert.
-
-Bearbeite die Datei `/boot/firmware/config.txt` (als *root*):
-
-```bash
-sudo nano /boot/firmware/config.txt
-
-```
-
-Füge am Ende der Datei folgende Zeile hinzu:
-
-```text
-dtoverlay=i2c-fan,emc2301,i2c_csi_dsi,midtemp=45000,maxtemp=60000
-
-```
-
-*(Die Parameter `midtemp` und `maxtemp` steuern die automatische Drehzahlkurve bei 45°C bzw. 60°C).*
-
-**Wichtig:** Starte das System nach diesen Änderungen neu (`sudo reboot`).
-
-## 3. Installation
-
-Das Projekt wird via `docker compose` direkt auf dem CM4 gebaut (`build: .`), um die spezifische Architektur optimal zu nutzen.
-
-1. Klone oder kopiere die Projektdateien in ein Verzeichnis (z. B. `/home/pi/system_sensors`).
-2. Die Verzeichnisstruktur sollte wie folgt aussehen:
-```text
-system_sensors/
-├── Dockerfile
-├── docker-compose.yaml
-├── requirements.txt
-└── src/
-    ├── sensors.py
-    ├── settings.yaml
-    ├── system_sensors.py
-    └── usv_status.py
-
-```
-
-
-
-### 3.1 Docker Compose Konfiguration
-
-Die beiliegende `docker-compose.yaml` mountet essenzielle Systempfade (`/sys`, `/proc`, `/dev`), damit das Python-Skript Hardware-Daten lesen kann. Der Modus `privileged: true` ist zwingend erforderlich, um auf die I2C-Geräte des Waveshare-Boards zuzugreifen.
-
-## 4. Konfiguration (`settings.yaml`)
-
-Alle Einstellungen für MQTT und die gewünschten Sensoren werden in der `src/settings.yaml` vorgenommen.
-
-**Beispielkonfiguration:**
-
-```yaml
-mqtt:
-  hostname: 192.168.0.7  # IP-Adresse deines MQTT-Brokers
-  port: 1883
-  user: dein_mqtt_user
-  password: dein_mqtt_password
-deviceName: timbuktu
-client_id: timbuktu_sensors
-timezone: Europe/Zurich
-update_interval: 60
-sensors:
-  script_version: true   # Version des Skripts ausgeben
-  temperature: true
-  fan_rpm: true          # Dynamisch gesuchter Lüfter (emc2305/emc2301)
-  bat_v: true            # USV Spannung (INA219)
-  bat_percent: true      # USV Batterie-Prozent (INA219)
-  bat_charge_curr: true  # USV Strom (INA219)
-  # ... weitere Standard-Sensoren (cpu_usage, disk_use, etc.)
-
-```
-
-## 5. Besonderheiten der Hardware-Implementierung
-
-### 5.1 Dynamische Lüfter-Erkennung
-
-Linux kann Hardware-Monitor-Nummern (`hwmon0`, `hwmon1`, etc.) nach Updates oder Neustarts rotieren. Das Skript `sensors.py` umgeht dieses Problem, indem es dynamisch den `/sys/class/hwmon/`-Baum durchsucht.
-Es sucht explizit nach den Namen `emc2305`, `emc2301` oder `pwmfan` und liest automatisch den dazugehörigen Dateipfad (`fan1_input`) aus. Wird kein Lüfter gefunden, wird eine Fehlermeldung ins Docker-Log geschrieben.
-
-### 5.2 Waveshare USV (INA219)
-
-Die USV-Werte werden über das dedizierte Skript `usv_status.py` ausgelesen. Dieses kommuniziert via `smbus2` direkt über I2C-Bus 10 mit der Adresse `0x43`.
-
-### 5.3 Versionskontrolle
-
-Das Skript verfügt über eine interne Versionierung. Die Variable `__version__` ist in der `sensors.py` definiert. Wenn in der `settings.yaml` der Schlüssel `script_version: true` gesetzt ist, wird diese Version als Sensor an Home Assistant übermittelt.
-
-## 6. Betrieb & Überwachung
-
-**Container bauen und starten:**
-
-```bash
+git clone https://github.com/tsgwiro1/system_sensor.git /home/pi/system_sensors
 cd /home/pi/system_sensors
+cp src/settings.example.yaml src/settings.yaml
+$EDITOR src/settings.yaml       # Broker, Zugang, Gerätename
 docker compose up -d --build
-
+docker logs -f system_sensors   # wartet auf „Connected to broker"
 ```
 
-**Logs prüfen (Wichtig für Fehlersuche):**
+Danach erscheint in Home Assistant unter *MQTT* ein neues Gerät.
 
-```bash
-docker logs -f system_sensors_test
+## 📡 Die Sensoren
 
-```
+| Gruppe | Sensoren |
+|---|---|
+| Rechner | Temperatur, Taktfrequenz, CPU, Last 1/5/15 min, Arbeitsspeicher, Swap |
+| Speicher | Belegung `/`, beliebig viele weitere Laufwerke |
+| Netz | Upload, Download, Adresse, WLAN-Feldstärke und -Name |
+| System | Startzeit, letzte Meldung, Hostname, Betriebssystem, Architektur, Paketaktualisierungen, Unterspannung |
+| Board | Lüfterdrehzahl, Akkuspannung, Ladestand, Akkustrom |
 
-*Eine erfolgreiche Verbindung wird im Log mit `Connected to broker` bestätigt.*
+Jeder lässt sich einzeln abschalten. Die vollständige Liste mit Einheiten,
+Quellen und bekannten Mängeln steht in
+**[docs/home-assistant.md](docs/home-assistant.md)**.
 
-**Updates einspielen:**
-Sollten Änderungen an den `.py`-Dateien vorgenommen werden (z. B. Erhöhung der `__version__`), muss der Container neu gebaut werden:
+## 📚 Dokumentation
 
-```bash
-docker compose up -d --build
+| Datei | Inhalt |
+|---|---|
+| [docs/installation.md](docs/installation.md) | Vom frischen System zum Gerät in Home Assistant, mit Kontrolle nach jedem Schritt |
+| [docs/betrieb.md](docs/betrieb.md) | Alltag: Zustand ablesen, Einstellungen ändern, neue Fassung einspielen, Meldungen im Log |
+| [docs/home-assistant.md](docs/home-assistant.md) | Topics, Gerät, Entitäten, bekannte Mängel, Sensoren wieder entfernen |
+| [docs/entscheidungen.md](docs/entscheidungen.md) | Warum es so gebaut ist – Herkunft, Hardware, Messwerte, Grenzen |
+| [CHANGELOG.md](CHANGELOG.md) | Was sich je Version geändert hat, und warum |
 
-```
+## 🧬 Herkunft
 
-Nur die `settings.yaml` kann bearbeitet werden, ohne dass ein Neustart der Docker-Engine erforderlich ist; hier reicht ein:
+Der Code beruht auf **[Sennevds/system_sensors](https://github.com/Sennevds/system_sensors)**.
+`system_sensors.py` ist unverändert übernommen, `sensors.py` um Lüfter, Akku und
+Versionsmeldung erweitert. Der Treiber für den INA219 stammt aus der Demo von
+Waveshare zum [CM4-POE-UPS-BASE](https://www.waveshare.com/wiki/CM4-POE-UPS-BASE).
+Neu geschrieben sind der Container und die Dokumentation.
 
-```bash
-docker compose restart
+Was genau woher kommt, steht in
+[docs/entscheidungen.md](docs/entscheidungen.md#herkunft).
 
-```
+## 📊 Gemessene Werte
 
-## 7. Home Assistant Integration
+> ⚠️ **Alles aus einer Installation**, nicht aus einer Messreihe: CM4 Rev 1.1
+> mit 4 GB auf dem CM4-POE-UPS-BASE, Debian 13, NVMe-SSD, WLAN, Meldung einmal
+> pro Minute.
 
-Das Skript nutzt MQTT Auto-Discovery. Sobald die Verbindung zum Broker steht und keine Fehler auftreten, taucht ein neues Gerät mit dem in der `settings.yaml` konfigurierten Namen (z. B. *timbuktu*) automatisch im MQTT-Integrations-Dashboard von Home Assistant auf. Alle konfigurierten Sensoren sind sofort einsatzbereit.
+| | gemessen |
+|---|---|
+| CPU-Zeit | rund **0,12 s je Minute** |
+| Arbeitsspeicher | **16 MB** |
+| Dauer einer Meldung | 0,37 s, davon 0,25 s für die drei Akkuwerte |
+| Temperatur im Leerlauf | 42 °C, Lüfter steht |
+| Akku am PoE, voll geladen | 4,144 V, rund −1 mA |
+| Image | **732 MB** – zu gross, siehe [Entscheidungen](docs/entscheidungen.md#was-es-kostet) |
+
+## ⚠️ Haftung
+
+Der Container läuft mit `privileged: true` und Zugriff auf `/dev`. Er liest
+nur, aber er könnte mehr. Wer ihn auf einem Rechner mit fremden Diensten
+betreibt, sollte das bewusst entscheiden.
+
+Die Akkuwerte sind Näherungen und kein Ersatz für eine Abschaltung, die bei
+leerem Akku zuverlässig greift.
+
+Keine geprüfte Software, keine Gewähr, Nutzung auf eigene Gefahr.
+
+## 📄 Lizenz
+
+MIT – siehe [LICENSE](LICENSE). Urheberrecht bei Senne (2019) für den
+übernommenen Code und bei Roger Widmer (2026) für die Erweiterungen.
