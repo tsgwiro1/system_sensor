@@ -33,8 +33,8 @@ Rechne mit **einer halben Stunde**, den Neustart eingeschlossen.
 - Raspberry Pi Compute Module 4
 - Waveshare **CM4-POE-UPS-BASE** mit eingesetztem Akku
 
-Auf einem anderen Board laufen die allgemeinen Sensoren weiter, Lüfter und USV
-liefern dann aber keine Werte.
+Auf einem anderen Board laufen die allgemeinen Sensoren, Lüfter und Akku liefern
+dann keine Werte.
 
 **Software**
 
@@ -48,22 +48,19 @@ liefern dann aber keine Werte.
 
 ## 2. I2C freischalten
 
-Der Container spricht die Chips des Boards über `/dev/i2c-10` an. Dafür muss
-das Kernelmodul `i2c-dev` beim Start geladen werden:
+Der Container spricht die Chips des Boards über `/dev/i2c-10` an. Dafür das
+Kernelmodul `i2c-dev` beim Start laden:
 
 ```bash
 echo i2c-dev | sudo tee /etc/modules-load.d/i2c.conf
 ```
 
-In `/boot/firmware/config.txt` stehen auf der laufenden Anlage ausserdem:
+und in `/boot/firmware/config.txt` die I2C-Busse einschalten:
 
 ```text
 dtparam=i2c_arm=on
 dtparam=i2c_vc=on
 ```
-
-Ob beide Zeilen für dieses Projekt nötig sind, ist nicht einzeln geprüft. Sie
-schaden nicht.
 
 **Kontrolle** folgt nach dem Neustart in Schritt 3.
 
@@ -71,9 +68,9 @@ schaden nicht.
 
 ## 3. Lüftertreiber laden
 
-Der Lüfter hängt an einem EMC2301 auf demselben Bus. Der Kernel bringt dafür
-einen Treiber mit, der den Lüfter **selbst regelt** – das Projekt liest nur die
-Drehzahl ab. Ans Ende von `/boot/firmware/config.txt`:
+Der Lüfter hängt an einem EMC2301 auf demselben Bus. Der Kernel-Treiber
+**regelt ihn selbst** – das Projekt liest nur die Drehzahl ab. Ans Ende von
+`/boot/firmware/config.txt`:
 
 ```text
 dtoverlay=i2c-fan,emc2301,i2c_csi_dsi,midtemp=45000,maxtemp=60000
@@ -93,8 +90,8 @@ ls /dev/i2c-10
 cat /sys/class/hwmon/hwmon*/name
 ```
 
-`/dev/i2c-10` existiert, und unter den Namen steht `emc2305` – der Treiber
-meldet sich für beide Chipvarianten so. Fehlt er, ist die Overlay-Zeile nicht
+`/dev/i2c-10` existiert, und unter den Namen steht `emc2305` – so meldet sich
+der Treiber für beide Chipvarianten. Fehlt er, ist die Overlay-Zeile nicht
 wirksam; Tippfehler in `config.txt` meldet der Pi nirgends.
 
 ---
@@ -125,7 +122,7 @@ Ohne `git` tut es auch eine Kopie des Verzeichnisses; entscheidend ist nur, dass
 `Dockerfile`, `docker-compose.yaml`, `requirements.txt` und `src/` beisammen
 liegen.
 
-**Kontrolle:** `ls src/settings.yaml` zeigt eine **Datei**, kein Verzeichnis.
+**Kontrolle:** `ls -l src/settings.yaml` zeigt eine **Datei**, kein Verzeichnis.
 
 ---
 
@@ -138,7 +135,7 @@ liegen.
 | `mqtt.hostname` | Adresse des Brokers |
 | `mqtt.port` | Standard `1883` |
 | `mqtt.user`, `mqtt.password` | Zugang am Broker |
-| `deviceName` | Name des Geräts in Home Assistant. Geht in jede `unique_id` ein – später nicht mehr ändern, siehe [home-assistant.md](home-assistant.md#einen-sensor-wieder-entfernen) |
+| `deviceName` | Name des Geräts in Home Assistant. Nach der Einrichtung nicht mehr ändern, siehe [home-assistant.md](home-assistant.md#das-gerät) |
 | `client_id` | Kennung am Broker. Leer lassen genügt, der Broker vergibt dann eine |
 | `timezone` | Zeitzone für `last_boot` und `last_message`, z. B. `Europe/Zurich` |
 | `update_interval` | Sekunden zwischen zwei Meldungen, Standard `60` |
@@ -164,6 +161,15 @@ docker logs -f system_sensors
 Sending config message to host...
 Connected to broker
 ```
+
+**Kontrolle am Bus:**
+
+```bash
+docker exec system_sensors i2cdetect -y -r 10
+```
+
+In der Zeile `20` steht unter `f` ein `UU` – der Lüfterregler, vom Kernel
+belegt. In der Zeile `40` steht unter `3` die `43` – der Strommesser des Akkus.
 
 **Kontrolle in Home Assistant:** Unter *Einstellungen → Geräte & Dienste →
 MQTT* erscheint ein Gerät `<deviceName> Sensors` mit allen eingeschalteten
@@ -197,3 +203,8 @@ Danach `docker compose up -d`. Home Assistant erhält einen Sensor
 
 **Kontrolle:** Fehlt der Eintrag in `docker-compose.yaml`, steht im Log
 `Storage is not mounted to host.` und der Sensor wird nicht angelegt.
+
+---
+
+Wie der Container danach aktuell bleibt, steht in
+[betrieb.md](betrieb.md#neue-version-einspielen).

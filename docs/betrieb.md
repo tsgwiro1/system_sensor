@@ -9,7 +9,7 @@ laufen auf dem Pi im Projektverzeichnis, etwa `/home/pi/system_sensors`.
 
 - [Zustand ablesen](#zustand-ablesen)
 - [Einstellungen ändern](#einstellungen-ändern)
-- [Neue Fassung einspielen](#neue-fassung-einspielen)
+- [Neue Version einspielen](#neue-version-einspielen)
 - [Stoppen und starten](#stoppen-und-starten)
 - [Meldungen im Log](#meldungen-im-log)
 
@@ -27,10 +27,8 @@ Gesund sieht so aus: einmal `Sending config message to host...`, danach
 Neustart von Home Assistant – schreibt eine weitere Zeile `Connected to broker`.
 Mehrere davon untereinander sind normal.
 
-In Home Assistant trägt `sensor.<device>_last_message` den Zeitpunkt der
-letzten Meldung. **Bleibt er stehen, meldet der Container nicht mehr** – die
-übrigen Sensoren zeigen dann weiter ihren letzten Wert, sofern der Broker den
-Ausfall nicht bemerkt hat.
+In Home Assistant trägt `Last Message` den Zeitpunkt der letzten Meldung.
+**Bleibt er stehen, meldet der Container nicht mehr.**
 
 ## Einstellungen ändern
 
@@ -41,39 +39,39 @@ Ausfall nicht bemerkt hat.
 docker compose restart
 ```
 
-> ⚠️ **Einen Sensor abzuschalten entfernt ihn nicht aus Home Assistant.** Seine
-> Discovery-Nachricht bleibt auf dem Broker liegen. Wie man sie löscht, steht in
-> [home-assistant.md](home-assistant.md#einen-sensor-wieder-entfernen).
+## Neue Version einspielen
 
-## Neue Fassung einspielen
+Was eine neue Version ändert, steht im [CHANGELOG](../CHANGELOG.md).
+`src/settings.yaml` bleibt beim Aktualisieren erhalten; muss sie angepasst
+werden, steht es dort.
 
-Der Code steckt im Image. Jede Änderung an `src/*.py`, `requirements.txt` oder
-am `Dockerfile` braucht einen Neubau.
+Ist das Verzeichnis ein Klon:
 
-Vom Arbeitsrechner aus, ohne die Einstellungen der Anlage zu überschreiben:
+```bash
+git pull                       # oder eine bestimmte Version: git checkout v1.0.0
+docker compose build --pull
+docker compose up -d
+docker image prune -f
+```
+
+Ist es eine Kopie, zuerst vom Arbeitsrechner aus die neuen Dateien übertragen
+und danach auf dem Pi dieselben drei Befehle ab `docker compose build`:
 
 ```bash
 rsync -av --exclude .git --exclude ANLAGE.md --exclude src/settings.yaml \
   ./ pi@<rechner>:/home/pi/system_sensors/
 ```
 
-oder auf dem Pi, wenn das Verzeichnis ein Klon ist:
+`--pull` holt ein neueres Basis-Image mit den aktuellen Sicherheitsupdates von
+Debian und Python, `docker image prune -f` räumt das alte Image weg. Das System
+im Container aktualisiert sich nur so – der Neubau lohnt sich deshalb **auch
+ohne neue Version** alle paar Monate.
 
-```bash
-git pull
-```
+Während des Neustarts zeigt Home Assistant einige Sekunden `unavailable`.
 
-Dann:
-
-```bash
-docker compose up -d --build
-docker image prune -f
-```
-
-`docker image prune` räumt das alte, nun namenlose Image weg.
-
-**Kontrolle:** `Connected to broker` im Log, und in Home Assistant zeigt
-`Script Version` die neue Nummer.
+**Kontrolle:** `docker logs --tail 20 system_sensors` endet mit
+`Connected to broker`, und in Home Assistant zeigt `Script Version` die neue
+Nummer.
 
 ## Stoppen und starten
 
@@ -94,8 +92,7 @@ wieder – ausser, er wurde vorher von Hand angehalten.
 
 | Meldung | Bedeutung |
 |---|---|
-| `DeprecationWarning: Callback API version 1 is deprecated` | paho-mqtt 2.x läuft im Kompatibilitätsmodus für 1.x. Harmlos. |
-| `Authentication failed.` | Benutzer oder Passwort am Broker falsch. Das Programm beendet sich dabei nicht zuverlässig – nach der Korrektur `docker compose restart`. |
+| `Authentication failed.` | Benutzer oder Passwort am Broker falsch. Nach der Korrektur `docker compose restart`. |
 | `Error: No supported fan (emc2305, emc2301, pwmfan) found` | Der Lüftertreiber ist nicht geladen, siehe [Installation, Schritt 3](installation.md#3-lüftertreiber-laden). |
 | `<Name> is not mounted to host.` | Ein Eintrag unter `external_drives` ist im Container nicht eingebunden, siehe [Installation, Schritt 8](installation.md#8-externe-laufwerke-optional). |
 | `Could not find settings.yaml` | Die Einstellungsdatei fehlt oder ist ein Verzeichnis geworden, siehe [Installation](installation.md). |

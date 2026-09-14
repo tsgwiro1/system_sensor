@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Umbau auf den Stand der übrigen Repositories. Erscheint als 1.0.0, sobald alle
 Schritte auf der laufenden Anlage geprüft sind.
 
+### Added
+
+- Anleitung zum Einspielen einer neuen Version. Der Neubau mit `--pull` holt
+  dabei auch die aktuellen Sicherheitsupdates ins Image.
+
 ### Changed
 
 - Der Container heisst `system_sensors` statt `system_sensors_test`. Beim

@@ -115,12 +115,12 @@ Danach erscheint in Home Assistant unter *MQTT* ein neues Gerät.
 |---|---|
 | Rechner | Temperatur, Taktfrequenz, CPU, Last 1/5/15 min, Arbeitsspeicher, Swap |
 | Speicher | Belegung `/`, beliebig viele weitere Laufwerke |
-| Netz | Upload, Download, Adresse, WLAN-Feldstärke und -Name |
-| System | Startzeit, letzte Meldung, Hostname, Betriebssystem, Architektur, Paketaktualisierungen, Unterspannung |
+| Netz | Adresse, WLAN-Feldstärke und -Name |
+| System | Startzeit, letzte Meldung, Hostname, Betriebssystem, Architektur, Unterspannung |
 | Board | Lüfterdrehzahl, Akkuspannung, Ladestand, Akkustrom |
 
-Jeder lässt sich einzeln abschalten. Die vollständige Liste mit Einheiten,
-Quellen und bekannten Mängeln steht in
+Jeder lässt sich einzeln abschalten. Die vollständige Liste mit Einheiten und
+Quellen steht in
 **[docs/home-assistant.md](docs/home-assistant.md)**.
 
 ## 📚 Dokumentation
@@ -128,9 +128,9 @@ Quellen und bekannten Mängeln steht in
 | Datei | Inhalt |
 |---|---|
 | [docs/installation.md](docs/installation.md) | Vom frischen System zum Gerät in Home Assistant, mit Kontrolle nach jedem Schritt |
-| [docs/betrieb.md](docs/betrieb.md) | Alltag: Zustand ablesen, Einstellungen ändern, neue Fassung einspielen, Meldungen im Log |
-| [docs/home-assistant.md](docs/home-assistant.md) | Topics, Gerät, Entitäten, bekannte Mängel, Sensoren wieder entfernen |
-| [docs/entscheidungen.md](docs/entscheidungen.md) | Warum es so gebaut ist – Herkunft, Hardware, Messwerte, Grenzen |
+| [docs/betrieb.md](docs/betrieb.md) | Alltag: Zustand ablesen, Einstellungen ändern, neue Version einspielen, Meldungen im Log |
+| [docs/home-assistant.md](docs/home-assistant.md) | Topics, Gerät, Entitäten |
+| [docs/entscheidungen.md](docs/entscheidungen.md) | Warum es so gebaut ist – Herkunft, Hardware, Genauigkeit, Messwerte, Grenzen |
 | [CHANGELOG.md](CHANGELOG.md) | Was sich je Version geändert hat, und warum |
 
 ## 🧬 Herkunft
@@ -154,10 +154,10 @@ Was genau woher kommt, steht in
 |---|---|
 | CPU-Zeit | rund **0,12 s je Minute** |
 | Arbeitsspeicher | **16 MB** |
-| Dauer einer Meldung | 0,37 s, davon 0,25 s für die drei Akkuwerte |
+| Dauer einer Meldung | 0,28 s, davon 0,25 s für die drei Akkuwerte |
 | Temperatur im Leerlauf | 42 °C, Lüfter steht |
 | Akku am PoE, voll geladen | 4,144 V, rund −1 mA |
-| Image | **732 MB** – zu gross, siehe [Entscheidungen](docs/entscheidungen.md#was-es-kostet) |
+| Image | 732 MB |
 
 ## ⚠️ Haftung
 
