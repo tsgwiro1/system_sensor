@@ -16,8 +16,6 @@ sensors:
   load_1m: true
   load_5m: true
   load_15m: true
-  net_tx: true
-  net_rx: true
   swap_usage: true
   power_status: true
   last_boot: true
@@ -26,7 +24,6 @@ sensors:
   host_os: true
   host_arch: true
   last_message: true
-  updates: true
   wifi_strength: true
   wifi_ssid: true
   fan_rpm: true

@@ -14,6 +14,9 @@ Schritte auf der laufenden Anlage geprüft sind.
 
 - Anleitung zum Einspielen einer neuen Version. Der Neubau mit `--pull` holt
   dabei auch die aktuellen Sicherheitsupdates ins Image.
+- Abgeschaltete und entfernte Sensoren verschwinden aus Home Assistant. Beim
+  Senden der Discovery erhalten sie eine leere retained Nachricht auf ihr
+  Topic, worauf Home Assistant die Entität löscht.
 
 ### Changed
 
@@ -29,6 +32,15 @@ Schritte auf der laufenden Anlage geprüft sind.
   betreffen.
 - Dockerfile als UTF-8 gespeichert. Es lag in ISO-8859-1 vor, der Umlaut im
   Kommentar erschien als Ersatzzeichen.
+- Das Image kommt ohne `python3-apt`, `gcc` und `python3-dev` aus. Alle
+  Python-Pakete liegen für arm64 fertig gebaut vor.
+
+### Removed
+
+- `net_tx` und `net_rx`. Beide teilten sich einen Zwischenspeicher; der
+  Download meldete dadurch fast immer 0 mit Ausreissern über 1 Gbit/s.
+- `updates`. Der Sensor fragte die apt-Datenbank des Containers ab statt die
+  des Hosts und meldete immer 0.
 
 ### Fixed
 

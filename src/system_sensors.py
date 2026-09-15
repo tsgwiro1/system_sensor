@@ -60,6 +60,16 @@ def update_sensors():
     )
 
 
+def remove_config_message(mqttClient, sensor_type, sensor):
+    # An empty retained config deletes the entity in Home Assistant
+    mqttClient.publish(
+        topic=f'homeassistant/{sensor_type}/{devicename}/{sensor}/config',
+        payload='',
+        qos=1,
+        retain=True,
+    )
+
+
 def send_config_message(mqttClient):
 
     write_message_to_console('Sending config message to host...')     
@@ -93,9 +103,14 @@ def send_config_message(mqttClient):
                     qos=1,
                     retain=True,
                 )
+            else:
+                remove_config_message(mqttClient, attr['sensor_type'], sensor)
         except Exception as e:
             write_message_to_console('An error was produced while processing ' + str(sensor) + ' with exception: ' + str(e))
             raise
+
+    for sensor, sensor_type in removed_sensors.items():
+        remove_config_message(mqttClient, sensor_type, sensor)
 
     mqttClient.publish(f'system-sensors/sensor/{devicename}/availability', 'online', retain=True)
 
@@ -137,9 +152,6 @@ def check_settings(settings):
     if 'power_status' in settings['sensors'] and rpi_power_disabled:
         write_message_to_console('Unable to import rpi_bad_power library, or is incompatible on host architecture. Power supply info will not be shown.')
         settings['sensors']['power_status'] = False
-    if 'updates' in settings['sensors'] and apt_disabled:
-        write_message_to_console('Unable to import apt package. Available updates will not be shown.')
-        settings['sensors']['updates'] = False
     if 'power_integer_state' in settings:
         write_message_to_console('power_integer_state is deprecated please remove this option power state is now a binary_sensor!')
 

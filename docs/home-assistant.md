@@ -29,6 +29,8 @@ hass/status                                               abonniert
 - **Discovery** wird beim Start gesendet und jedes Mal, wenn Home Assistant auf
   `hass/status` `online` meldet. Nach einem Neustart von Home Assistant ist das
   Gerät damit sofort wieder vollständig.
+- **Abgeschaltete Sensoren** erhalten dabei eine leere Nachricht auf ihr
+  Discovery-Topic. Home Assistant entfernt die Entität darauf.
 - **Messwerte** kommen gesammelt als **ein** JSON-Objekt. Jeder Sensor liest
   seinen Schlüssel daraus über ein `value_template`.
 - **Verfügbarkeit:** Beim Verbinden `online`. Wird der Container angehalten
@@ -51,7 +53,10 @@ hass/status                                               abonniert
 ## Entitäten
 
 Jeder Sensor lässt sich unter `sensors:` in der `settings.yaml` mit `false`
-abschalten. **Fehlt ein Schlüssel, ist der Sensor eingeschaltet.**
+abschalten; beim nächsten Start verschwindet er aus Home Assistant. Wird er
+wieder eingeschaltet, legt Home Assistant ihn neu an – von Hand gesetzte
+Einstellungen wie Name oder Icon sind dann weg. **Fehlt ein Schlüssel, ist der
+Sensor eingeschaltet.**
 
 | Schlüssel | Name | Einheit, Klasse | Quelle |
 |---|---|---|---|

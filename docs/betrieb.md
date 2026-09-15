@@ -39,6 +39,9 @@ In Home Assistant trägt `Last Message` den Zeitpunkt der letzten Meldung.
 docker compose restart
 ```
 
+Ein Sensor, der dabei auf `false` gesetzt wurde, verschwindet aus Home
+Assistant, siehe [home-assistant.md](home-assistant.md#entitäten).
+
 ## Neue Version einspielen
 
 Was eine neue Version ändert, steht im [CHANGELOG](../CHANGELOG.md).

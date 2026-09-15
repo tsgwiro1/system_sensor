@@ -99,7 +99,6 @@ Belegung braucht man vor allem als aktuellen Wert.
 | CPU-Zeit | rund **0,12 s je Minute** |
 | Arbeitsspeicher | **16 MB** |
 | Eine Meldung, alle Sensoren | 0,28 s, davon 0,25 s für die drei Akkuwerte |
-| Grösse des Images | 732 MB |
 
 ## Grenzen
 

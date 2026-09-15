@@ -157,7 +157,6 @@ Was genau woher kommt, steht in
 | Dauer einer Meldung | 0,28 s, davon 0,25 s für die drei Akkuwerte |
 | Temperatur im Leerlauf | 42 °C, Lüfter steht |
 | Akku am PoE, voll geladen | 4,144 V, rund −1 mA |
-| Image | 732 MB |
 
 ## ⚠️ Haftung
 

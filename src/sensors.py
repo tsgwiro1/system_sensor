@@ -25,12 +25,6 @@ try:
 except ImportError:
     pass
 
-try:
-    import apt
-    apt_disabled = False
-except ImportError:
-    apt_disabled = True
-
 
 # Get OS information
 OS_DATA = {}
@@ -39,8 +33,6 @@ with open('/etc/os-release') as f:
         row = line.strip().split("=")
         OS_DATA[row[0]] = row[1].strip('"')
 
-old_net_data = psutil.net_io_counters()
-previous_time = time.time() - 10
 UTC = pytz.utc
 DEFAULT_TIME_ZONE = None
 
@@ -74,12 +66,6 @@ def get_last_boot():
 
 def get_last_message():
     return str(as_local(utc_from_timestamp(time.time())).isoformat())
-
-def get_updates():
-    cache = apt.Cache()
-    cache.open(None)
-    cache.upgrade()
-    return str(cache.get_changes().__len__())
 
 # Temperature method depending on system distro
 def get_temp():
@@ -129,20 +115,6 @@ def get_memory_usage():
 
 def get_load(arg):
     return str(psutil.getloadavg()[arg])
-
-def get_net_data(arg):
-    global old_net_data
-    global previous_time
-    current_net_data = psutil.net_io_counters()
-    current_time = time.time()
-    if current_time == previous_time:
-        current_time += 1
-    net_data = (current_net_data[0] - old_net_data[0]) / (current_time - previous_time) * 8 / 1024
-    net_data = (net_data, (current_net_data[1] - old_net_data[1]) / (current_time - previous_time) * 8 / 1024)
-    previous_time = current_time
-    old_net_data = current_net_data
-    net_data = ['%.2f' % net_data[0], '%.2f' % net_data[1]]
-    return net_data[arg]
 
 def get_cpu_usage():
     return str(psutil.cpu_percent(interval=None))
@@ -325,18 +297,6 @@ sensors = {
                  'icon': 'cpu-64-bit',
                  'sensor_type': 'sensor',
                  'function': lambda: get_load(2)},
-          'net_tx':
-                {'name': 'Network Upload',
-                 'unit': 'Kbps',
-                 'icon': 'server-network',
-                 'sensor_type': 'sensor',
-                 'function': lambda: get_net_data(0)},
-          'net_rx':
-                {'name': 'Network Download',
-                 'unit': 'Kbps',
-                 'icon': 'server-network',
-                 'sensor_type': 'sensor',
-                 'function': lambda: get_net_data(1)},
           'swap_usage':
                 {'name':'Swap Usage',
                  'unit': '%',
@@ -380,11 +340,6 @@ sensors = {
                  'icon': 'clock-check',
                  'sensor_type': 'sensor',
                  'function': get_last_message},
-          'updates': 
-                {'name':'Updates',
-                 'icon': 'cellphone-arrow-down',
-                 'sensor_type': 'sensor',
-                 'function': get_updates},
           'wifi_strength': 
                 {'class': 'signal_strength',
                  'name':'Wifi Strength',
@@ -426,4 +381,11 @@ sensors = {
                  'icon': 'information-outline',
                  'sensor_type': 'sensor',
                  'function': get_script_version},
+          }
+
+# Sensors of earlier versions. Their discovery config is deleted, so Home Assistant removes the entities.
+removed_sensors = {
+          'net_tx': 'sensor',
+          'net_rx': 'sensor',
+          'updates': 'sensor',
           }
