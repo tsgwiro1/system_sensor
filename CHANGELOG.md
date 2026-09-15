@@ -7,8 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Umbau auf den Stand der übrigen Repositories. Erscheint als 1.0.0, sobald alle
-Schritte auf der laufenden Anlage geprüft sind.
+## [1.0.0] - 2026-09-15
+
+Umbau auf den Stand der übrigen Repositories: Dokumentation, feste
+Entity-IDs mit deutschen Namen, bereinigte Sensoren und korrigierte Akkuwerte.
 
 ### Added
 
@@ -118,5 +120,6 @@ Erste lauffähige Fassung für das Waveshare CM4-POE-UPS-BASE. Ohne Tag.
 - `wifi_ssid` fragt `wlan0` ausdrücklich ab und trägt nicht mehr die
   unpassende Geräteklasse `signal_strength`.
 
-[Unreleased]: https://github.com/tsgwiro1/system_sensor/compare/fecaf76...HEAD
+[Unreleased]: https://github.com/tsgwiro1/system_sensor/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/tsgwiro1/system_sensor/releases/tag/v1.0.0
 [0.9]: https://github.com/tsgwiro1/system_sensor/commit/fecaf76
