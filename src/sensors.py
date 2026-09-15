@@ -14,7 +14,7 @@ import glob
 # Only needed if using alternate method of obtaining CPU temperature (see commented out code for approach)
 #from os import walk
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 # Network interfaces of the CM4
 LAN_INTERFACE = 'eth0'

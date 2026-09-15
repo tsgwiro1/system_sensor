@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-09-15
+
+IP-Adressen von LAN und WLAN getrennt, aktive Verbindung als eigener Sensor.
+
 ### Added
 
 - `ip_lan` und `ip_wlan` – die IPv4-Adressen von LAN (`eth0`) und WLAN
@@ -136,6 +140,7 @@ Erste lauffähige Fassung für das Waveshare CM4-POE-UPS-BASE. Ohne Tag.
 - `wifi_ssid` fragt `wlan0` ausdrücklich ab und trägt nicht mehr die
   unpassende Geräteklasse `signal_strength`.
 
-[Unreleased]: https://github.com/tsgwiro1/system_sensor/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/tsgwiro1/system_sensor/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/tsgwiro1/system_sensor/releases/tag/v1.1.0
 [1.0.0]: https://github.com/tsgwiro1/system_sensor/releases/tag/v1.0.0
 [0.9]: https://github.com/tsgwiro1/system_sensor/commit/fecaf76
