@@ -16,7 +16,7 @@ angebunden über WLAN.
 - [Warum `privileged` und das Netz des Hosts](#warum-privileged-und-das-netz-des-hosts)
 - [Der Lüfter regelt sich selbst](#der-lüfter-regelt-sich-selbst)
 - [Genauigkeit der Akkuwerte](#genauigkeit-der-akkuwerte)
-- [Was `disk_use` misst](#was-disk_use-misst)
+- [Was `disk_use` und `disk_free` messen](#was-disk_use-und-disk_free-messen)
 - [Langzeitstatistik nur für Temperatur und Akkustrom](#langzeitstatistik-nur-für-temperatur-und-akkustrom)
 - [Was es kostet](#was-es-kostet)
 - [Grenzen](#grenzen)
@@ -89,14 +89,17 @@ Gemessen, PoE am Switch-Port aus- und wieder eingeschaltet:
 | auf Akku, Leerlauf | 4,07–4,11 V | +380 bis +670 mA | 89–92 % |
 | PoE wieder an, erste Minute | 4,188 V | −780 mA, abfallend auf −510 mA | 99 % |
 
-## Was `disk_use` misst
+## Was `disk_use` und `disk_free` messen
 
-Im Container ist `/` das Overlay-Dateisystem von Docker. Gemeldet wird deshalb
-die Belegung des Dateisystems, auf dem `/var/lib/docker` liegt – auf einer
-gewöhnlichen Installation die Systempartition, und der Wert entspricht `df /`
-auf dem Host.
+Im Container ist `/` das Overlay-Dateisystem von Docker. Gemeldet werden deshalb
+Belegung und freier Platz des Dateisystems, auf dem `/var/lib/docker` liegt –
+auf einer gewöhnlichen Installation die Systempartition, und die Werte
+entsprechen `df /` auf dem Host.
 
-Liegt `/var/lib/docker` auf einem eigenen Laufwerk, misst `disk_use` dieses.
+Liegt `/var/lib/docker` auf einem eigenen Laufwerk, messen beide dieses.
+
+`disk_free` rechnet in GiB, also in Schritten von 1024³ Byte. `df -h` verwendet
+dieselbe Einheit, schreibt sie aber als `G`.
 
 ## Langzeitstatistik nur für Temperatur und Akkustrom
 

@@ -110,6 +110,13 @@ def get_disk_usage(path):
         print('Error while trying to obtain disk usage from ' + str(path) + ' with exception: ' + str(e))
         return None # Changed to return None for handling exception at function call location
 
+def get_disk_free(path):
+    try:
+        return str(round(psutil.disk_usage(path).free / 1024 ** 3, 1))
+    except Exception as e:
+        print('Error while trying to obtain free disk space from ' + str(path) + ' with exception: ' + str(e))
+        return None
+
 def get_memory_usage():
     return str(psutil.virtual_memory().percent)
 
@@ -251,6 +258,16 @@ def external_drive_base(drive, drive_path) -> dict:
         'function': lambda: get_disk_usage(f'{drive_path}')
         }
 
+def external_drive_free_base(drive, drive_path) -> dict:
+    return {
+        'name': f'Disk Free {drive}',
+        'class': 'data_size',
+        'unit': 'GiB',
+        'icon': 'harddisk',
+        'sensor_type': 'sensor',
+        'function': lambda: get_disk_free(f'{drive_path}')
+        }
+
 sensors = {
           'temperature': 
                 {'name':'Temperature',
@@ -271,6 +288,13 @@ sensors = {
                  'icon': 'micro-sd',
                  'sensor_type': 'sensor',
                  'function': lambda: get_disk_usage('/')},
+          'disk_free':
+                {'name': 'Disk Free',
+                 'class': 'data_size',
+                 'unit': 'GiB',
+                 'icon': 'harddisk',
+                 'sensor_type': 'sensor',
+                 'function': lambda: get_disk_free('/')},
           'memory_use':
                 {'name':'Memory Use',
                  'unit': '%',
@@ -306,6 +330,7 @@ sensors = {
                  'function': get_swap_usage},
           'power_status':
                 {'name': 'Under Voltage',
+                 'entity_id': 'under_voltage',
                  'class': 'problem',
                  'sensor_type': 'binary_sensor',
                  'function': get_rpi_power_status},
@@ -332,6 +357,7 @@ sensors = {
                  'function': get_host_os},
           'host_arch':
                 {'name': 'Host Architecture',
+                 'entity_id': 'host_architecture',
                  'icon': 'chip',
                  'sensor_type': 'sensor',
                  'function': get_host_arch},
@@ -355,24 +381,28 @@ sensors = {
                  'function': get_wifi_ssid},
           'fan_rpm':
                 {'name': 'Fan Speed',
+                 'entity_id': 'fan_speed',
                  'icon': 'fan',
                  'unit': 'rpm',
                  'sensor_type': 'sensor',
                  'function': get_fanrpm},
           'bat_v':
                 {'name': 'Battery Voltage',
+                 'entity_id': 'battery_voltage',
                  'class': 'voltage',
                  'unit': 'V',
                  'sensor_type': 'sensor',
                  'function': get_batv},
           'bat_percent':
                 {'name': 'Battery',
+                 'entity_id': 'battery',
                  'class': 'battery',
                  'unit': '%',
                  'sensor_type': 'sensor',
                  'function': get_bat},
           'bat_charge_curr':
                 {'name': 'Battery Current',
+                 'entity_id': 'battery_current',
                  'class': 'current',
                  'unit': 'mA',
                  'state_class': 'measurement',

@@ -11,6 +11,7 @@ sensors:
   temperature: true
   clock_speed: true
   disk_use: true
+  disk_free: true
   memory_use: true
   cpu_usage: true
   load_1m: true

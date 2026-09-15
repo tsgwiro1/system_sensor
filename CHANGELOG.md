@@ -19,6 +19,12 @@ Schritte auf der laufenden Anlage geprüft sind.
   Topic, worauf Home Assistant die Entität löscht.
 - Temperatur und Akkustrom senden `state_class: measurement`. Home Assistant
   führt für beide eine Langzeitstatistik.
+- `disk_free` – freier Platz der Systempartition in GiB, mit Geräteklasse
+  `data_size`. Für jedes Laufwerk unter `external_drives` kommt
+  `disk_free_<name>` dazu ([#1](https://github.com/tsgwiro1/system_sensor/issues/1)).
+- Die Discovery gibt die Entity-ID fest vor (`default_entity_id`), unabhängig
+  vom Namen. Die IDs entsprechen denen, die Home Assistant bisher aus den Namen
+  abgeleitet hat; bestehende Entitäten behalten ihre ID ohnehin.
 
 ### Changed
 

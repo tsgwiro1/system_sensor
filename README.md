@@ -114,7 +114,7 @@ Danach erscheint in Home Assistant unter *MQTT* ein neues Gerät.
 | Gruppe | Sensoren |
 |---|---|
 | Rechner | Temperatur, Taktfrequenz, CPU, Last 1/5/15 min, Arbeitsspeicher, Swap |
-| Speicher | Belegung `/`, beliebig viele weitere Laufwerke |
+| Speicher | Belegung und freier Platz von `/` und beliebig vielen weiteren Laufwerken |
 | Netz | Adresse, WLAN-Feldstärke und -Name |
 | System | Startzeit, letzte Meldung, Hostname, Betriebssystem, Architektur, Unterspannung |
 | Board | Lüfterdrehzahl, Akkuspannung, Ladestand, Akkustrom |

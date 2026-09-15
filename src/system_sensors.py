@@ -81,6 +81,8 @@ def send_config_message(mqttClient):
             if sensor in external_drives or settings['sensors'][sensor]:
                 config = {
                     'name': f'{deviceNameDisplay} {attr["name"]}',
+                    # Fixed entity ID, independent of the name; 'entity_id' overrides the key where they differ
+                    'default_entity_id': f'{attr["sensor_type"]}.{devicename}_{attr.get("entity_id", sensor)}',
                     'state_topic': f'system-sensors/sensor/{devicename}/state',
                     'value_template': f'{{{{value_json.{sensor}}}}}',
                     'unique_id': f'{devicename}_sensor_{sensor}',
@@ -166,8 +168,10 @@ def add_drives():
             usage = get_disk_usage(drive_path)
             if usage:
                 sensors[f'disk_use_{drive.lower()}'] = external_drive_base(drive, drives[drive])
+                sensors[f'disk_free_{drive.lower()}'] = external_drive_free_base(drive, drives[drive])
                 # Add drive to list with formatted name, for when checking sensors against settings items
                 external_drives.append(f'disk_use_{drive.lower()}')
+                external_drives.append(f'disk_free_{drive.lower()}')
             else:
                 # Skip drives not found. Could be worth sending "not mounted" as the value if users want to track mount status.
                 print(drive + ' is not mounted to host. Check config or host drive mount settings.')

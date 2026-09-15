@@ -200,11 +200,11 @@ sensors:
     Storage: /media/storage
 ```
 
-Danach `docker compose up -d`. Home Assistant erhält einen Sensor
-`Disk Use Storage`.
+Danach `docker compose up -d`. Home Assistant erhält die Sensoren
+`Disk Use Storage` und `Disk Free Storage`.
 
 **Kontrolle:** Fehlt der Eintrag in `docker-compose.yaml`, steht im Log
-`Storage is not mounted to host.` und der Sensor wird nicht angelegt.
+`Storage is not mounted to host.` und die Sensoren werden nicht angelegt.
 
 ---
 
