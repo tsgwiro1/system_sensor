@@ -82,7 +82,9 @@ beim ersten Anlegen; eine bestehende Entität behält ihre ID.
 | `last_boot` | `last_boot` | Letzter Start | `timestamp` | Startzeitpunkt des Hosts |
 | `last_message` | `last_message` | Letzte Meldung | `timestamp` | Zeitpunkt der Meldung |
 | `hostname` | `hostname` | Hostname | – | |
-| `host_ip` | `host_ip` | IP-Adresse | – | Adresse der Standardroute |
+| `ip_lan` | `ip_lan` | IP-Adresse LAN | – | IPv4-Adresse von `eth0`; ohne Adresse „unbekannt" |
+| `ip_wlan` | `ip_wlan` | IP-Adresse WLAN | – | IPv4-Adresse von `wlan0`; ohne Adresse „unbekannt" |
+| `connection` | `connection` | Verbindung | – | `LAN` oder `WLAN` – die Schnittstelle der Standardroute mit der kleinsten Metrik |
 | `host_os` | `host_os` | Betriebssystem | – | Betriebssystem des Hosts |
 | `host_arch` | `host_architecture` | Architektur | – | |
 | `wifi_strength` | `wifi_strength` | WLAN-Signal | dBm, `signal_strength` | `wlan0` |

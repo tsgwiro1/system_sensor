@@ -21,7 +21,9 @@ sensors:
   power_status: true
   last_boot: true
   hostname: true
-  host_ip: true
+  ip_lan: true
+  ip_wlan: true
+  connection: true
   host_os: true
   host_arch: true
   last_message: true

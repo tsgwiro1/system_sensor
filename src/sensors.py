@@ -16,6 +16,10 @@ import glob
 
 __version__ = "1.0.0"
 
+# Network interfaces of the CM4
+LAN_INTERFACE = 'eth0'
+WLAN_INTERFACE = 'wlan0'
+
 rpi_power_disabled = True
 try:
     from rpi_bad_power import new_under_voltage
@@ -134,7 +138,7 @@ def get_wifi_strength():  # subprocess.check_output(['/proc/net/wireless', 'grep
                               [
                                   'bash',
                                   '-c',
-                                  'cat /proc/net/wireless | grep wlan0: | awk \'{print int($4)}\'',
+                                  f'cat /proc/net/wireless | grep {WLAN_INTERFACE}: | awk \'{{print int($4)}}\'',
                               ]
                           ).decode('utf-8').rstrip()
     if not wifi_strength_value:
@@ -205,7 +209,7 @@ def get_wifi_ssid():
                                   [
                                       'bash',
                                       '-c',
-                                      'iwgetid wlan0 -r',
+                                      f'iwgetid {WLAN_INTERFACE} -r',
                                   ]
                               ).decode('utf-8').rstrip()
     except subprocess.CalledProcessError:
@@ -220,18 +224,28 @@ def get_rpi_power_status():
 def get_hostname():
     return socket.gethostname()
 
-def get_host_ip():
+def get_interface_ip(interface):
+    for addr in psutil.net_if_addrs().get(interface, []):
+        if addr.family == socket.AF_INET:
+            return addr.address
+    return None
+
+def get_connection():
+    # The default route with the lowest metric carries the traffic
+    routes = []
     try:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.connect(('8.8.8.8', 80))
-        return sock.getsockname()[0]
-    except socket.error:
-        try:
-            return socket.gethostbyname(socket.gethostname())
-        except socket.gaierror:
-            return '127.0.0.1'
-    finally:
-        sock.close()
+        with open('/proc/net/route') as f:
+            for line in f.readlines()[1:]:
+                fields = line.split()
+                if fields[1] == '00000000' and int(fields[3], 16) & 1:
+                    routes.append((int(fields[6]), fields[0]))
+    except OSError as e:
+        write_message_to_console('Error reading routing table: ' + str(e))
+        return None
+    if not routes:
+        return None
+    interface = min(routes)[1]
+    return {LAN_INTERFACE: 'LAN', WLAN_INTERFACE: 'WLAN'}.get(interface, interface)
 
 def get_host_os():
     try:
@@ -353,11 +367,21 @@ sensors = {
                  'icon': 'card-account-details',
                  'sensor_type': 'sensor',
                  'function': get_hostname},
-          'host_ip':
-                {'name': 'IP-Adresse',
-                 'icon': 'lan',
+          'ip_lan':
+                {'name': 'IP-Adresse LAN',
+                 'icon': 'ethernet',
                  'sensor_type': 'sensor',
-                 'function': get_host_ip},
+                 'function': lambda: get_interface_ip(LAN_INTERFACE)},
+          'ip_wlan':
+                {'name': 'IP-Adresse WLAN',
+                 'icon': 'wifi',
+                 'sensor_type': 'sensor',
+                 'function': lambda: get_interface_ip(WLAN_INTERFACE)},
+          'connection':
+                {'name': 'Verbindung',
+                 'icon': 'lan-connect',
+                 'sensor_type': 'sensor',
+                 'function': get_connection},
           'host_os':
                 {'name': 'Betriebssystem',
                  'icon': 'linux',
@@ -425,4 +449,5 @@ removed_sensors = {
           'net_rx': 'sensor',
           'updates': 'sensor',
           'script_version': 'sensor',
+          'host_ip': 'sensor',
           }

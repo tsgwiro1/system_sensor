@@ -50,7 +50,7 @@ Gerät an – in Home Assistant ist nichts von Hand einzutragen.
 
 | | |
 |---|---|
-| 🖥️ **System** | Temperatur, CPU, Last, Speicher, Swap, Belegung, Startzeit, Betriebssystem, WLAN |
+| 🖥️ **System** | Temperatur, CPU, Last, Speicher, Swap, Belegung, Startzeit, Betriebssystem, LAN und WLAN |
 | 🌀 **Lüfter** | Drehzahl aus dem Kernel-Treiber. Die Regelung macht der Kernel, nicht der Container. |
 | 🔋 **Akkupufferung** | Spannung, Ladestand und Strom aus dem INA219 des Boards |
 
@@ -115,7 +115,7 @@ Danach erscheint in Home Assistant unter *MQTT* ein neues Gerät.
 |---|---|
 | Rechner | Temperatur, Taktfrequenz, CPU, Last 1/5/15 min, Arbeitsspeicher, Swap |
 | Speicher | Belegung und freier Platz von `/` und beliebig vielen weiteren Laufwerken |
-| Netz | Adresse, WLAN-Feldstärke und -Name |
+| Netz | IP-Adressen von LAN und WLAN, aktive Verbindung, WLAN-Signal und -Name |
 | System | Startzeit, letzte Meldung, Hostname, Betriebssystem, Architektur, Unterspannung |
 | Board | Lüfterdrehzahl, Akkuspannung, Ladestand, Akkustrom |
 
@@ -147,7 +147,7 @@ Was genau woher kommt, steht in
 ## 📊 Gemessene Werte
 
 > ⚠️ **Alles aus einer Installation**, nicht aus einer Messreihe: CM4 Rev 1.1
-> mit 4 GB auf dem CM4-POE-UPS-BASE, Debian 13, NVMe-SSD, WLAN, Meldung einmal
+> mit 4 GB auf dem CM4-POE-UPS-BASE, Debian 13, NVMe-SSD, LAN und WLAN, Meldung einmal
 > pro Minute.
 
 | | gemessen |

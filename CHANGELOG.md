@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ip_lan` und `ip_wlan` – die IPv4-Adressen von LAN (`eth0`) und WLAN
+  (`wlan0`) getrennt. Hat eine Schnittstelle keine Adresse, zeigt der Sensor
+  „unbekannt".
+- `connection` – ob die Standardroute gerade über LAN oder WLAN läuft. Sind
+  beide verbunden, gilt die Route mit der kleinsten Metrik; fällt das LAN aus,
+  zeigt der Sensor `WLAN`.
+
+### Removed
+
+- `host_ip`. Er meldete die Adresse der Standardroute, ohne zu sagen, zu
+  welcher Schnittstelle sie gehört, und wechselte beim Ausfall des LAN
+  unbemerkt auf die WLAN-Adresse. Die Entität wird beim Start aus Home
+  Assistant entfernt.
+
 ## [1.0.0] - 2026-09-15
 
 Umbau auf den Stand der übrigen Repositories: Dokumentation, feste

@@ -5,7 +5,7 @@ stehen in [installation.md](installation.md).
 
 Die Zahlen stammen aus einer laufenden Anlage: Raspberry Pi Compute Module 4
 Rev 1.1 mit 4 GB auf dem Waveshare CM4-POE-UPS-BASE, Debian 13, NVMe-SSD,
-angebunden über WLAN.
+angebunden über LAN, mit WLAN als Reserve.
 
 ---
 
@@ -47,7 +47,7 @@ Das Programm misst den **Host**, nicht den Container. Deshalb:
 
 | Einstellung | Wofür |
 |---|---|
-| `network_mode: host` | `host_ip` und die WLAN-Werte zeigen die Schnittstellen des Hosts statt der virtuellen des Containers |
+| `network_mode: host` | IP-Adressen, Verbindung und WLAN-Werte zeigen die Schnittstellen des Hosts statt der virtuellen des Containers |
 | `privileged: true`, `/dev` | Zugriff auf `/dev/i2c-10` |
 | `/sys` nur lesend | Lüfter, Temperatur, Unterspannung |
 | `/proc` nur lesend | Last, Speicher, Startzeit |
