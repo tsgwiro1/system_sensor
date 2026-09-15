@@ -2,6 +2,7 @@
 
 from os import error, path
 import sys
+import json
 import time
 import yaml
 import signal
@@ -46,16 +47,14 @@ class Job(threading.Thread):
 
 
 def update_sensors():
-    payload_str = f'{{'
+    payload = {}
     for sensor, attr in sensors.items():
         # Skip sensors that have been disabled or are missing
         if sensor in external_drives or (settings['sensors'][sensor] is not None and settings['sensors'][sensor] == True):
-            payload_str += f'"{sensor}": "{attr["function"]()}",'
-    payload_str = payload_str[:-1]
-    payload_str += f'}}'
+            payload[sensor] = str(attr['function']())
     mqttClient.publish(
-        topic=f'system-sensors/{attr["sensor_type"]}/{devicename}/state',
-        payload=payload_str,
+        topic=f'system-sensors/sensor/{devicename}/state',
+        payload=json.dumps(payload),
         qos=1,
         retain=False,
     )
@@ -69,27 +68,33 @@ def send_config_message(mqttClient):
         try:
             # Added check in case sensor is an external drive, which is nested in the config
             if sensor in external_drives or settings['sensors'][sensor]:
+                config = {
+                    'name': f'{deviceNameDisplay} {attr["name"]}',
+                    'state_topic': f'system-sensors/sensor/{devicename}/state',
+                    'value_template': f'{{{{value_json.{sensor}}}}}',
+                    'unique_id': f'{devicename}_sensor_{sensor}',
+                    'availability_topic': f'system-sensors/sensor/{devicename}/availability',
+                    'device': {
+                        'identifiers': [f'{devicename}_sensor'],
+                        'name': f'{deviceNameDisplay} Sensors',
+                        'model': f'RPI {deviceNameDisplay}',
+                        'manufacturer': 'RPI',
+                    },
+                }
+                if 'class' in attr:
+                    config['device_class'] = attr['class']
+                if 'unit' in attr:
+                    config['unit_of_measurement'] = attr['unit']
+                if 'icon' in attr:
+                    config['icon'] = f'mdi:{attr["icon"]}'
                 mqttClient.publish(
                     topic=f'homeassistant/{attr["sensor_type"]}/{devicename}/{sensor}/config',
-                    payload = (f'{{'
-                            + (f'"device_class":"{attr["class"]}",' if 'class' in attr else '')
-                            + f'"name":"{deviceNameDisplay} {attr["name"]}",'
-                            + f'"state_topic":"system-sensors/sensor/{devicename}/state",'
-                            + (f'"unit_of_measurement":"{attr["unit"]}",' if 'unit' in attr else '')
-                            + f'"value_template":"{{{{value_json.{sensor}}}}}",'
-                            + f'"unique_id":"{devicename}_sensor_{sensor}",'
-                            + f'"availability_topic":"system-sensors/sensor/{devicename}/availability",'
-                            + f'"device":{{"identifiers":["{devicename}_sensor"],'
-                            + f'"name":"{deviceNameDisplay} Sensors","model":"RPI {deviceNameDisplay}", "manufacturer":"RPI"}}'
-                            + (f',"icon":"mdi:{attr["icon"]}"' if 'icon' in attr else '')
-                            + f'}}'
-                            ),
+                    payload=json.dumps(config),
                     qos=1,
                     retain=True,
                 )
         except Exception as e:
             write_message_to_console('An error was produced while processing ' + str(sensor) + ' with exception: ' + str(e))
-            print(str(settings))
             raise
 
     mqttClient.publish(f'system-sensors/sensor/{devicename}/availability', 'online', retain=True)

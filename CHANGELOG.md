@@ -37,6 +37,15 @@ Schritte auf der laufenden Anlage geprüft sind.
   unter MIT steht; dessen Copyright-Hinweis war durch den eigenen ersetzt
   worden. Die MIT-Lizenz verlangt, dass er erhalten bleibt – jetzt stehen beide
   Zeilen darin.
+- Messwerte und Discovery-Nachrichten werden als JSON erzeugt statt aus
+  Textstücken zusammengesetzt. Ein Wert mit Anführungszeichen – etwa eine
+  WLAN-Kennung – machte bisher die ganze Meldung ungültig, und Home Assistant
+  verwarf alle Werte dieser Minute.
+
+### Security
+
+- Scheiterte das Senden der Discovery, schrieb das Programm die gesamten
+  Einstellungen ins Log, samt MQTT-Passwort. Die Ausgabe ist entfernt.
 
 ## [0.9] - 2026-05-09
 
