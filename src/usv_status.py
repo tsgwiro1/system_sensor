@@ -168,7 +168,7 @@ class INA219:
         self.write(_REG_CALIBRATION,self._cal_value)
         value = self.read(_REG_SHUNTVOLTAGE)
         if value > 32767:
-            value -= 65535
+            value -= 65536
         return value * 0.01
 
     def getBusVoltage_V(self):
@@ -179,14 +179,14 @@ class INA219:
     def getCurrent_mA(self):
         value = self.read(_REG_CURRENT)
         if value > 32767:
-            value -= 65535
+            value -= 65536
         return value * self._current_lsb
 
     def getPower_W(self):
         self.write(_REG_CALIBRATION,self._cal_value)
         value = self.read(_REG_POWER)
         if value > 32767:
-            value -= 65535
+            value -= 65536
         return value * self._power_lsb
         
 if __name__=='__main__':
@@ -202,7 +202,7 @@ if __name__=='__main__':
         if arg == "v":
             print("{:6.3f}".format(ina219.getBusVoltage_V()))
         elif arg == "i":
-            print("{:6.3f}".format(ina219.getCurrent_mA()))
+            print("{:.1f}".format(ina219.getCurrent_mA()))
         elif arg == "p":
             print("{:6.3f}".format(ina219.getPower_W()))
         elif arg == "b":

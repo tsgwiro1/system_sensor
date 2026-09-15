@@ -17,6 +17,8 @@ Schritte auf der laufenden Anlage geprüft sind.
 - Abgeschaltete und entfernte Sensoren verschwinden aus Home Assistant. Beim
   Senden der Discovery erhalten sie eine leere retained Nachricht auf ihr
   Topic, worauf Home Assistant die Entität löscht.
+- Temperatur und Akkustrom senden `state_class: measurement`. Home Assistant
+  führt für beide eine Langzeitstatistik.
 
 ### Changed
 
@@ -42,6 +44,8 @@ Schritte auf der laufenden Anlage geprüft sind.
   `smbus2>=0.6,<1`. `rpi_bad_power` steht fest auf 0.1.0, der letzten
   Version, unverändert seit 2020. `pytz` bleibt offen – neue Versionen bringen nur
   Zeitzonendaten.
+- Der Akkustrom wird auf 0,1 mA gerundet gemeldet statt mit drei
+  Nachkommastellen. Der Strommesser löst ohnehin nur auf rund 1 mA auf.
 
 ### Removed
 
@@ -66,6 +70,9 @@ Schritte auf der laufenden Anlage geprüft sind.
   Docker startet es neu, bis die Anmeldung gelingt. Auch die Antwort
   „Bad user name or password" gilt als Anmeldefehler, bisher nur
   „Not authorized".
+- Negative Rohwerte des Strommessers wurden mit 65535 statt 65536
+  umgerechnet und lagen um eine Stufe daneben: −0,914 statt −1,067 mA beim
+  Akkustrom. Dasselbe galt für Shunt-Spannung und Leistung.
 
 ### Security
 

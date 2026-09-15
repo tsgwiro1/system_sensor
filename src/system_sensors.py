@@ -96,6 +96,8 @@ def send_config_message(mqttClient):
                     config['device_class'] = attr['class']
                 if 'unit' in attr:
                     config['unit_of_measurement'] = attr['unit']
+                if 'state_class' in attr:
+                    config['state_class'] = attr['state_class']
                 if 'icon' in attr:
                     config['icon'] = f'mdi:{attr["icon"]}'
                 mqttClient.publish(

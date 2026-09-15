@@ -256,6 +256,7 @@ sensors = {
                 {'name':'Temperature',
                  'class': 'temperature',
                  'unit': '°C',
+                 'state_class': 'measurement',
                  'icon': 'thermometer',
                  'sensor_type': 'sensor',
                  'function': get_temp},
@@ -374,6 +375,7 @@ sensors = {
                 {'name': 'Battery Current',
                  'class': 'current',
                  'unit': 'mA',
+                 'state_class': 'measurement',
                  'sensor_type': 'sensor',
                  'function': get_batc},
           'script_version':

@@ -80,8 +80,9 @@ Sensor eingeschaltet.**
 | `fan_rpm` | Fan Speed | rpm | Kernel-Treiber des Lüfterreglers |
 | `bat_v` | Battery Voltage | V, `voltage` | INA219 |
 | `bat_percent` | Battery | %, `battery` | aus der Spannung, siehe [entscheidungen.md](entscheidungen.md#genauigkeit-der-akkuwerte) |
-| `bat_charge_curr` | Battery Current | mA, `current` | INA219 |
+| `bat_charge_curr` | Battery Current | mA, `current` | INA219; positiv beim Entladen, negativ beim Laden |
 | `script_version` | Script Version | – | Version dieses Projekts |
 
-Kein Sensor sendet `state_class`. Home Assistant führt für sie deshalb keine
-Langzeitstatistik, nur die gewöhnliche Historie des Recorders.
+Temperatur und Akkustrom senden `state_class: measurement`; Home Assistant führt
+für beide eine Langzeitstatistik. Alle übrigen Sensoren haben nur die
+gewöhnliche Historie des Recorders.

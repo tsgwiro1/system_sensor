@@ -17,7 +17,7 @@ angebunden über WLAN.
 - [Der Lüfter regelt sich selbst](#der-lüfter-regelt-sich-selbst)
 - [Genauigkeit der Akkuwerte](#genauigkeit-der-akkuwerte)
 - [Was `disk_use` misst](#was-disk_use-misst)
-- [Keine Langzeitstatistik](#keine-langzeitstatistik)
+- [Langzeitstatistik nur für Temperatur und Akkustrom](#langzeitstatistik-nur-für-temperatur-und-akkustrom)
 - [Was es kostet](#was-es-kostet)
 - [Grenzen](#grenzen)
 
@@ -66,16 +66,28 @@ bis 1600 rpm an.
 
 ## Genauigkeit der Akkuwerte
 
-**Ladestand:** `bat_percent` ist eine lineare Umrechnung der Akkuspannung –
-3,0 V gelten als 0 %, 4,2 V als 100 %. Die Entladekurve einer Lithium-Zelle ist
-nicht linear, und unter Last sinkt die Spannung, ohne dass Ladung fehlt. Für
-„läuft auf Akku, und ist der fast leer?" reicht das, für eine Restlaufzeit
-nicht.
-
 **Strom:** Der INA219 misst über einem Shunt von 0,01 Ω und löst damit auf
-rund **1 mA** auf.
+rund **1 mA** auf. Gemeldet wird auf 0,1 mA gerundet. **Positiv heisst
+Entladen**, negativ Laden.
 
-Gemessen am vollen Akku am PoE: 4,144 V, 95 %, rund −1 mA.
+**Ladestand:** `bat_percent` ist eine lineare Umrechnung der Akkuspannung –
+3,0 V gelten als 0 %, 4,2 V als 100 %. Die Spannung hängt aber auch davon ab,
+ob gerade Strom fliesst: Unter Last sinkt sie, beim Laden hebt der Lader sie an.
+Der Ladestand springt deshalb beim Umschalten um mehrere Prozentpunkte, ohne
+dass sich an der Ladung etwas geändert hat. Eine Restlaufzeit lässt sich daraus
+nicht ablesen.
+
+**Ob der Rechner auf Akku läuft**, zeigt der Strom zuverlässiger als der
+Ladestand: Auf Akku liegt er bei mehreren hundert Milliampere, am PoE nahe null
+oder negativ.
+
+Gemessen, PoE am Switch-Port aus- und wieder eingeschaltet:
+
+| Zustand | Spannung | Strom | Ladestand |
+|---|---|---|---|
+| am PoE, Akku voll | 4,144 V | −1 mA | 95 % |
+| auf Akku, Leerlauf | 4,07–4,11 V | +380 bis +670 mA | 89–92 % |
+| PoE wieder an, erste Minute | 4,188 V | −780 mA, abfallend auf −510 mA | 99 % |
 
 ## Was `disk_use` misst
 
@@ -86,11 +98,13 @@ auf dem Host.
 
 Liegt `/var/lib/docker` auf einem eigenen Laufwerk, misst `disk_use` dieses.
 
-## Keine Langzeitstatistik
+## Langzeitstatistik nur für Temperatur und Akkustrom
 
-Kein Sensor sendet `state_class`. Ohne sie legt Home Assistant keine
-Langzeitstatistik an und spart den Platz in der Datenbank. Last, Speicher oder
-Belegung braucht man vor allem als aktuellen Wert.
+Nur diese beiden Sensoren senden `state_class`. Bei ihnen lohnt der Verlauf über
+Monate: die Erwärmung im Sommer, die Entladungen bei Stromausfall. Last,
+Speicher oder Belegung braucht man vor allem als aktuellen Wert – ohne
+`state_class` legt Home Assistant für sie keine Langzeitstatistik an und spart
+den Platz in der Datenbank.
 
 ## Was es kostet
 
