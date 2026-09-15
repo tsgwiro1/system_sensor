@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 from os import error, path
+import os
 import sys
 import json
 import time
@@ -169,16 +170,17 @@ def add_drives():
                 # Skip drives not found. Could be worth sending "not mounted" as the value if users want to track mount status.
                 print(drive + ' is not mounted to host. Check config or host drive mount settings.')
 
-def on_connect(client, userdata, flags, rc):
-    if rc == 0:
+def on_connect(client, userdata, flags, reason_code, properties):
+    if reason_code == 0:
         write_message_to_console('Connected to broker')
         client.subscribe('hass/status')
         mqttClient.publish(f'system-sensors/sensor/{devicename}/availability', 'online', retain=True)
-    elif rc == 5:
+    elif reason_code in ('Bad user name or password', 'Not authorized'):
         write_message_to_console('Authentication failed.\n Exiting.')
-        sys.exit()
+        # Callbacks run in the network thread; sys.exit() would only end that thread
+        os.kill(os.getpid(), signal.SIGTERM)
     else:
-        write_message_to_console('Connection failed')
+        write_message_to_console('Connection failed: ' + str(reason_code))
 
 def on_message(client, userdata, message):
     print (f'Message received: {message.payload.decode()}'  )
@@ -215,7 +217,7 @@ if __name__ == '__main__':
     devicename = settings['devicename'].replace(' ', '').lower()
     deviceNameDisplay = settings['devicename']
 
-    mqttClient = mqtt.Client(client_id=settings['client_id'])
+    mqttClient = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=settings['client_id'])
     mqttClient.on_connect = on_connect                      #attach function to callback
     mqttClient.on_message = on_message
     mqttClient.will_set(f'system-sensors/sensor/{devicename}/availability', 'offline', retain=True)

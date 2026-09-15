@@ -175,8 +175,10 @@ belegt. In der Zeile `40` steht unter `3` die `43` – der Strommesser des Akkus
 MQTT* erscheint ein Gerät `<deviceName> Sensors` mit allen eingeschalteten
 Sensoren. Nach spätestens `update_interval` Sekunden tragen sie Werte.
 
-Steht im Log `Authentication failed.`, stimmen Benutzer oder Passwort nicht.
-Nach der Korrektur `docker compose restart`.
+Steht im Log `Authentication failed.`, stimmen Benutzer oder Passwort nicht. Der
+Container beendet sich dann und wird von Docker neu gestartet, bis die Anmeldung
+gelingt. Nach der Korrektur in `src/settings.yaml` verbindet er sich beim
+nächsten Versuch von selbst, sofort mit `docker compose restart`.
 
 ---
 

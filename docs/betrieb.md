@@ -95,7 +95,8 @@ wieder – ausser, er wurde vorher von Hand angehalten.
 
 | Meldung | Bedeutung |
 |---|---|
-| `Authentication failed.` | Benutzer oder Passwort am Broker falsch. Nach der Korrektur `docker compose restart`. |
+| `Authentication failed.` | Benutzer oder Passwort am Broker falsch. Der Container beendet sich und startet neu, bis die Anmeldung gelingt; nach der Korrektur `docker compose restart`. |
+| `Connection failed: <Grund>` | Der Broker hat die Verbindung aus einem anderen Grund abgelehnt. Das Programm versucht es selbst weiter. |
 | `Error: No supported fan (emc2305, emc2301, pwmfan) found` | Der Lüftertreiber ist nicht geladen, siehe [Installation, Schritt 3](installation.md#3-lüftertreiber-laden). |
 | `<Name> is not mounted to host.` | Ein Eintrag unter `external_drives` ist im Container nicht eingebunden, siehe [Installation, Schritt 8](installation.md#8-externe-laufwerke-optional). |
 | `Could not find settings.yaml` | Die Einstellungsdatei fehlt oder ist ein Verzeichnis geworden, siehe [Installation](installation.md). |

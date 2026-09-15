@@ -34,6 +34,14 @@ Schritte auf der laufenden Anlage geprüft sind.
   Kommentar erschien als Ersatzzeichen.
 - Das Image kommt ohne `python3-apt`, `gcc` und `python3-dev` aus. Alle
   Python-Pakete liegen für arm64 fertig gebaut vor.
+- paho-mqtt wird mit der Callback-Schnittstelle Version 2 verwendet; die
+  `DeprecationWarning` beim Start entfällt.
+- Die Abhängigkeiten in `requirements.txt` sind auf die eingesetzte
+  Hauptversion begrenzt, damit ein Neubau keine inkompatible neue Version
+  einbaut: `paho-mqtt>=2.1,<3`, `psutil>=7,<8`, `PyYAML>=6,<7`,
+  `smbus2>=0.6,<1`. `rpi_bad_power` steht fest auf 0.1.0, der letzten
+  Version, unverändert seit 2020. `pytz` bleibt offen – neue Versionen bringen nur
+  Zeitzonendaten.
 
 ### Removed
 
@@ -53,6 +61,11 @@ Schritte auf der laufenden Anlage geprüft sind.
   Textstücken zusammengesetzt. Ein Wert mit Anführungszeichen – etwa eine
   WLAN-Kennung – machte bisher die ganze Meldung ungültig, und Home Assistant
   verwarf alle Werte dieser Minute.
+- Bei falschen Zugangsdaten meldete das Programm `Authentication failed.`, lief
+  aber ohne Verbindung weiter und sendete nichts. Es beendet sich jetzt, und
+  Docker startet es neu, bis die Anmeldung gelingt. Auch die Antwort
+  „Bad user name or password" gilt als Anmeldefehler, bisher nur
+  „Not authorized".
 
 ### Security
 
