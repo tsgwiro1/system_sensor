@@ -31,7 +31,6 @@ sensors:
   bat_v: true
   bat_percent: true
   bat_charge_curr: true
-  script_version: true
   external_drives:
     # Only add mounted drives here, e.g.:
     # Drive1: /media/storage

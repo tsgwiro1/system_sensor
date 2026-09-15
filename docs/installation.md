@@ -172,7 +172,7 @@ In der Zeile `20` steht unter `f` ein `UU` – der Lüfterregler, vom Kernel
 belegt. In der Zeile `40` steht unter `3` die `43` – der Strommesser des Akkus.
 
 **Kontrolle in Home Assistant:** Unter *Einstellungen → Geräte & Dienste →
-MQTT* erscheint ein Gerät `<deviceName> Sensors` mit allen eingeschalteten
+MQTT* erscheint ein Gerät `<deviceName>` mit allen eingeschalteten
 Sensoren. Nach spätestens `update_interval` Sekunden tragen sie Werte.
 
 Steht im Log `Authentication failed.`, stimmen Benutzer oder Passwort nicht. Der
@@ -201,7 +201,7 @@ sensors:
 ```
 
 Danach `docker compose up -d`. Home Assistant erhält die Sensoren
-`Disk Use Storage` und `Disk Free Storage`.
+`Storage belegt` und `Storage frei`.
 
 **Kontrolle:** Fehlt der Eintrag in `docker-compose.yaml`, steht im Log
 `Storage is not mounted to host.` und die Sensoren werden nicht angelegt.

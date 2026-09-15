@@ -27,7 +27,7 @@ Gesund sieht so aus: einmal `Sending config message to host...`, danach
 Neustart von Home Assistant – schreibt eine weitere Zeile `Connected to broker`.
 Mehrere davon untereinander sind normal.
 
-In Home Assistant trägt `Last Message` den Zeitpunkt der letzten Meldung.
+In Home Assistant trägt `Letzte Meldung` den Zeitpunkt der letzten Meldung.
 **Bleibt er stehen, meldet der Container nicht mehr.**
 
 ## Einstellungen ändern
@@ -73,8 +73,8 @@ ohne neue Version** alle paar Monate.
 Während des Neustarts zeigt Home Assistant einige Sekunden `unavailable`.
 
 **Kontrolle:** `docker logs --tail 20 system_sensors` endet mit
-`Connected to broker`, und in Home Assistant zeigt `Script Version` die neue
-Nummer.
+`Connected to broker`, und in Home Assistant zeigt die Geräteseite unter
+*Firmware* die neue Version.
 
 ## Stoppen und starten
 

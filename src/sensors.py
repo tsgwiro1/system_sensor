@@ -248,10 +248,17 @@ def get_host_arch():
 def get_script_version():
     return __version__
 
+def get_device_model():
+    try:
+        with open('/proc/device-tree/model') as f:
+            return f.read().strip('\x00\n ')
+    except OSError:
+        return platform.machine()
+
 # Builds an external drive entry to fix incorrect usage reporting
 def external_drive_base(drive, drive_path) -> dict:
     return {
-        'name': f'Disk Use {drive}',
+        'name': f'{drive} belegt',
         'unit': '%',
         'icon': 'harddisk',
         'sensor_type': 'sensor',
@@ -260,7 +267,7 @@ def external_drive_base(drive, drive_path) -> dict:
 
 def external_drive_free_base(drive, drive_path) -> dict:
     return {
-        'name': f'Disk Free {drive}',
+        'name': f'{drive} frei',
         'class': 'data_size',
         'unit': 'GiB',
         'icon': 'harddisk',
@@ -270,7 +277,7 @@ def external_drive_free_base(drive, drive_path) -> dict:
 
 sensors = {
           'temperature': 
-                {'name':'Temperature',
+                {'name': 'Temperatur',
                  'class': 'temperature',
                  'unit': '°C',
                  'state_class': 'measurement',
@@ -278,64 +285,65 @@ sensors = {
                  'sensor_type': 'sensor',
                  'function': get_temp},
           'clock_speed':
-                {'name':'Clock Speed',
+                {'name': 'Taktfrequenz',
                  'unit': 'MHz',
                  'sensor_type': 'sensor',
                  'function': get_clock_speed},
           'disk_use':
-                {'name':'Disk Use',
+                {'name': 'Datenträger belegt',
                  'unit': '%',
-                 'icon': 'micro-sd',
+                 'icon': 'harddisk',
                  'sensor_type': 'sensor',
                  'function': lambda: get_disk_usage('/')},
           'disk_free':
-                {'name': 'Disk Free',
+                {'name': 'Datenträger frei',
                  'class': 'data_size',
                  'unit': 'GiB',
                  'icon': 'harddisk',
                  'sensor_type': 'sensor',
                  'function': lambda: get_disk_free('/')},
           'memory_use':
-                {'name':'Memory Use',
+                {'name': 'Arbeitsspeicher',
                  'unit': '%',
                  'icon': 'memory',
                  'sensor_type': 'sensor',
                  'function': get_memory_usage},
           'cpu_usage':
-                {'name':'CPU Usage',
+                {'name': 'CPU-Auslastung',
                  'unit': '%',
                  'icon': 'chip',
                  'sensor_type': 'sensor',
                  'function': get_cpu_usage},
           'load_1m':
-                {'name': 'Load 1m',
+                {'name': 'Last 1 min',
                  'icon': 'cpu-64-bit',
                  'sensor_type': 'sensor',
                  'function': lambda: get_load(0)},
           'load_5m':
-                {'name': 'Load 5m',
+                {'name': 'Last 5 min',
                  'icon': 'cpu-64-bit',
                  'sensor_type': 'sensor',
                  'function': lambda: get_load(1)},
           'load_15m':
-                {'name': 'Load 15m',
+                {'name': 'Last 15 min',
                  'icon': 'cpu-64-bit',
                  'sensor_type': 'sensor',
                  'function': lambda: get_load(2)},
           'swap_usage':
-                {'name':'Swap Usage',
+                {'name': 'Auslagerungsspeicher',
                  'unit': '%',
                  'icon': 'harddisk',
                  'sensor_type': 'sensor',
                  'function': get_swap_usage},
           'power_status':
-                {'name': 'Under Voltage',
+                {'name': 'Unterspannung',
                  'entity_id': 'under_voltage',
+                 'icon': 'raspberry-pi',
                  'class': 'problem',
                  'sensor_type': 'binary_sensor',
                  'function': get_rpi_power_status},
           'last_boot':
-                {'name': 'Last Boot',
+                {'name': 'Letzter Start',
                  'class': 'timestamp',
                  'icon': 'clock',
                  'sensor_type': 'sensor',
@@ -346,73 +354,69 @@ sensors = {
                  'sensor_type': 'sensor',
                  'function': get_hostname},
           'host_ip':
-                {'name': 'Host IP',
+                {'name': 'IP-Adresse',
                  'icon': 'lan',
                  'sensor_type': 'sensor',
                  'function': get_host_ip},
           'host_os':
-                {'name': 'Host OS',
+                {'name': 'Betriebssystem',
                  'icon': 'linux',
                  'sensor_type': 'sensor',
                  'function': get_host_os},
           'host_arch':
-                {'name': 'Host Architecture',
+                {'name': 'Architektur',
                  'entity_id': 'host_architecture',
                  'icon': 'chip',
                  'sensor_type': 'sensor',
                  'function': get_host_arch},
           'last_message':
-                {'name': 'Last Message',
+                {'name': 'Letzte Meldung',
                  'class': 'timestamp',
                  'icon': 'clock-check',
                  'sensor_type': 'sensor',
                  'function': get_last_message},
           'wifi_strength': 
                 {'class': 'signal_strength',
-                 'name':'Wifi Strength',
+                 'name': 'WLAN-Signal',
                  'unit': 'dBm',
                  'icon': 'wifi',
                  'sensor_type': 'sensor',
                  'function': get_wifi_strength},
           'wifi_ssid': 
-                {'name':'Wifi SSID',
+                {'name': 'WLAN-Name',
                  'icon': 'wifi',
                  'sensor_type': 'sensor',
                  'function': get_wifi_ssid},
           'fan_rpm':
-                {'name': 'Fan Speed',
+                {'name': 'Lüfter',
                  'entity_id': 'fan_speed',
                  'icon': 'fan',
                  'unit': 'rpm',
                  'sensor_type': 'sensor',
                  'function': get_fanrpm},
           'bat_v':
-                {'name': 'Battery Voltage',
+                {'name': 'Akkuspannung',
                  'entity_id': 'battery_voltage',
+                 'display_precision': 2,
                  'class': 'voltage',
                  'unit': 'V',
                  'sensor_type': 'sensor',
                  'function': get_batv},
           'bat_percent':
-                {'name': 'Battery',
+                {'name': 'Akku',
                  'entity_id': 'battery',
                  'class': 'battery',
                  'unit': '%',
                  'sensor_type': 'sensor',
                  'function': get_bat},
           'bat_charge_curr':
-                {'name': 'Battery Current',
+                {'name': 'Akkustrom',
                  'entity_id': 'battery_current',
                  'class': 'current',
                  'unit': 'mA',
                  'state_class': 'measurement',
                  'sensor_type': 'sensor',
                  'function': get_batc},
-          'script_version':
-                {'name': 'Script Version',
-                 'icon': 'information-outline',
-                 'sensor_type': 'sensor',
-                 'function': get_script_version},
           }
 
 # Sensors of earlier versions. Their discovery config is deleted, so Home Assistant removes the entities.
@@ -420,4 +424,5 @@ removed_sensors = {
           'net_tx': 'sensor',
           'net_rx': 'sensor',
           'updates': 'sensor',
+          'script_version': 'sensor',
           }

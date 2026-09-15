@@ -80,7 +80,7 @@ def send_config_message(mqttClient):
             # Added check in case sensor is an external drive, which is nested in the config
             if sensor in external_drives or settings['sensors'][sensor]:
                 config = {
-                    'name': f'{deviceNameDisplay} {attr["name"]}',
+                    'name': attr['name'],
                     # Fixed entity ID, independent of the name; 'entity_id' overrides the key where they differ
                     'default_entity_id': f'{attr["sensor_type"]}.{devicename}_{attr.get("entity_id", sensor)}',
                     'state_topic': f'system-sensors/sensor/{devicename}/state',
@@ -89,9 +89,10 @@ def send_config_message(mqttClient):
                     'availability_topic': f'system-sensors/sensor/{devicename}/availability',
                     'device': {
                         'identifiers': [f'{devicename}_sensor'],
-                        'name': f'{deviceNameDisplay} Sensors',
-                        'model': f'RPI {deviceNameDisplay}',
-                        'manufacturer': 'RPI',
+                        'name': deviceNameDisplay,
+                        'manufacturer': 'Raspberry Pi',
+                        'model': get_device_model(),
+                        'sw_version': get_script_version(),
                     },
                 }
                 if 'class' in attr:
@@ -100,6 +101,8 @@ def send_config_message(mqttClient):
                     config['unit_of_measurement'] = attr['unit']
                 if 'state_class' in attr:
                     config['state_class'] = attr['state_class']
+                if 'display_precision' in attr:
+                    config['suggested_display_precision'] = attr['display_precision']
                 if 'icon' in attr:
                     config['icon'] = f'mdi:{attr["icon"]}'
                 mqttClient.publish(

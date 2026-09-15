@@ -42,6 +42,15 @@ Schritte auf der laufenden Anlage geprüft sind.
   Kommentar erschien als Ersatzzeichen.
 - Das Image kommt ohne `python3-apt`, `gcc` und `python3-dev` aus. Alle
   Python-Pakete liegen für arm64 fertig gebaut vor.
+- Die Entitäten tragen kurze deutsche Namen ohne vorangestellten Gerätenamen;
+  Home Assistant setzt ihn selbst davor. Aus „keller Sensors keller
+  Temperature" wird „keller Temperatur". Die Entity-IDs bleiben gleich.
+- Das Gerät heisst wie `deviceName`, ohne „Sensors". Hersteller ist
+  Raspberry Pi, das Modell kommt aus dem Device Tree, und die Version dieses
+  Projekts steht als Firmware auf der Geräteseite.
+- `disk_use` zeigt das Symbol einer Festplatte statt einer SD-Karte,
+  `power_status` das Raspberry-Pi-Symbol, die Akkuspannung zwei
+  Nachkommastellen.
 - paho-mqtt wird mit der Callback-Schnittstelle Version 2 verwendet; die
   `DeprecationWarning` beim Start entfällt.
 - Die Abhängigkeiten in `requirements.txt` sind auf die eingesetzte
@@ -59,6 +68,8 @@ Schritte auf der laufenden Anlage geprüft sind.
   Download meldete dadurch fast immer 0 mit Ausreissern über 1 Gbit/s.
 - `updates`. Der Sensor fragte die apt-Datenbank des Containers ab statt die
   des Hosts und meldete immer 0.
+- `script_version`. Die Version steht auf der Geräteseite; die Entität wird
+  beim Start aus Home Assistant entfernt.
 
 ### Fixed
 
